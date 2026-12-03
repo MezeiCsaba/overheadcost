@@ -1,5 +1,6 @@
-function drawInfoChart() {
+function drawInfoChart(chartDataList, sourceCanvas, titleText, barColor, pitchY) {
     const canvas = document.getElementById(sourceCanvas);
+    if (!canvas || !Array.isArray(chartDataList) || chartDataList.length === 0) return;
     const parentDiv = canvas.parentElement;
     const ctx = canvas.getContext("2d");
 
@@ -8,14 +9,14 @@ function drawInfoChart() {
 
     const maxWidth = parentWidth * 0.9;
     const maxHeight = parentHeight * 0.5;
-    const columnSpaceWidth = maxWidth * 0.98 / chartDataList.length;
+    const columnSpaceWidth = Math.max(1, maxWidth * 0.98 / chartDataList.length);
 
     canvas.width = maxWidth;
     canvas.height = Math.max(maxHeight, 200);
 
     const startY = canvas.height - 20;
     const maxY = Math.max.apply(null, chartDataList.map((item) => item.consumption));
-    const maxYvalue = Math.ceil(maxY / pitchY);
+    const maxYvalue = Math.max(1, Math.ceil(maxY / pitchY));
     const stepY = canvas.height / maxYvalue - 15;
 
     const labelPoint = (p) => {
@@ -93,5 +94,3 @@ function drawInfoChart() {
     drawBars();
     drawTitle();
 }
-
-window.addEventListener('resize', drawInfoChart);

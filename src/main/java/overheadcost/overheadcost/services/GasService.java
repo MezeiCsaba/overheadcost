@@ -42,41 +42,35 @@ public class GasService {
     }
 
     public List<GasChartModel> getGasChartData(Boolean isDayType) {
-        List<GasModel> sourceGasList = gasRepository.findAll();
-        Collections.sort(sourceGasList, Comparator.comparing(GasModel::getDate));
+        List<GasModel> sourceGasList = findAll();
         List<GasChartModel> resultList = new ArrayList<>();
+        if (sourceGasList.isEmpty()) return resultList;
 
         var lastGasRead = getLastGasReadsList();
         Collections.sort(lastGasRead, Comparator.comparing(LastGasModel::getDate));
-        int lastGasReadSize = lastGasRead.size();
-        var isGasMeterReplacement = lastGasRead.get(lastGasReadSize - 1).getIsGasMeterReplacement();
-        var lastGasReadMeterReplacement = lastGasRead.get(lastGasReadSize - 1).getIsGasMeterReplacement()
-                ? lastGasRead.get(lastGasReadSize - 2)
-                : lastGasRead.get(lastGasReadSize - 1);
-        int maxSize = isDayType ? Math.min(33, sourceGasList.size())
+        int maxSize = Boolean.TRUE.equals(isDayType) ? Math.min(33, sourceGasList.size())
                 : Math.min(CommonService.MAX_CHART_MONTHS, sourceGasList.size());
 
         for (int i = sourceGasList.size() - maxSize; i < sourceGasList.size(); i++) {
             LocalDate actualDate = sourceGasList.get(i).getDate();
-            int numberOfDaysInMonth = isDayType
+            int numberOfDaysInMonth = Boolean.TRUE.equals(isDayType)
                     ? YearMonth.of(actualDate.getYear(), actualDate.getMonthValue()).lengthOfMonth()
                     : 1;
-            var actualConsumption = calculateActualConsumption(sourceGasList, i, numberOfDaysInMonth,
-                    isGasMeterReplacement, lastGasReadMeterReplacement);
+            var actualConsumption = calculateActualConsumption(sourceGasList, i, numberOfDaysInMonth, lastGasRead);
             resultList.add(new GasChartModel(actualDate.toString().substring(2, 7), actualConsumption));
         }
         return resultList;
     }
 
     private float calculateActualConsumption(List<GasModel> sourceGasList, int index, int numberOfDaysInMonth,
-            boolean isGasMeterReplacement, LastGasModel lastGasReadMeterReplacement) {
+            List<LastGasModel> lastGasRead) {
+        if (index <= 0) return 0;
         float actualConsumption = (float) (sourceGasList.get(index).getConsumption()
                 - sourceGasList.get(index - 1).getConsumption())
                 / numberOfDaysInMonth;
-        var lastGasRead = getLastGasReadsList();
         int lastReadIndex = hasMatchingMonth(sourceGasList.get(index).getDate(), lastGasRead);
         if (actualConsumption < 0 && lastReadIndex > -1) {
-            actualConsumption = (lastGasRead.get(lastReadIndex).getGas() - sourceGasList.get(index - 1).getConsumption()
+            actualConsumption = (float) (lastGasRead.get(lastReadIndex).getGas() - sourceGasList.get(index - 1).getConsumption()
                     + sourceGasList.get(index).getConsumption()) / numberOfDaysInMonth;
         }
         return actualConsumption;
@@ -88,11 +82,12 @@ public class GasService {
         List<MonthlyGasConsumptionDataChartModel> resultList = new ArrayList<>();
         var lastGasRead = getLastGasReadsList();
         Collections.sort(lastGasRead, Comparator.comparing(LastGasModel::getDate));
+        if (lastGasRead.isEmpty()) return resultList;
         int lastGasReadIndex = lastGasRead.size() - 1;
         LastGasModel lastGasReadFirst = null;
         LastGasModel lastGasReadSecond = null;
         do {
-            if (!lastGasRead.get(lastGasReadIndex).getIsGasMeterReplacement()) {
+            if (!Boolean.TRUE.equals(lastGasRead.get(lastGasReadIndex).getIsGasMeterReplacement())) {
                 if (lastGasReadFirst == null) {
                     lastGasReadFirst = lastGasRead.get(lastGasReadIndex);
                 } else if (lastGasReadSecond == null) {
@@ -108,8 +103,7 @@ public class GasService {
 
         LocalDate lastReadFirstDate = lastGasReadFirst.getDate();
         int lastReadFirstValue = lastGasReadFirst.getGas();
-        List<GasModel> sourceGasList = gasRepository.findAll();
-        Collections.sort(sourceGasList, Comparator.comparing(GasModel::getDate));
+        List<GasModel> sourceGasList = findAll();
         int listIndex = findIndexByDate(sourceGasList, lastReadFirstDate);
 
         if (listIndex == -1)
@@ -144,7 +138,7 @@ public class GasService {
             isGasMeterReplacement = hasMatchingMonth(sourceGasList.get(i).getDate(), lastGasRead);
             int currentGasValue = sourceGasList.get(i).getConsumption();
             currentValue = currentGasValue - lastValue;
-            if (currentValue < 0 && isGasMeterReplacement > -1) {
+            if (currentValue < 0 && isGasMeterReplacement > -1 && i > 0) {
                 currentValue = lastGasRead.get(isGasMeterReplacement).getGas()
                         - sourceGasList.get(i - 1).getConsumption() + currentGasValue;
             }
@@ -158,13 +152,14 @@ public class GasService {
     private int hasMatchingMonth(LocalDate date, List<LastGasModel> lastGasList) {
         int month = date.getMonthValue();
         return IntStream.range(0, lastGasList.size())
-                .filter(i -> lastGasList.get(i).getDate().getMonthValue() == month)
+                .filter(i -> lastGasList.get(i).getDate().getMonthValue() == month && lastGasList.get(i).getDate().getYear() == date.getYear())
                 .findFirst()
                 .orElse(-1);
     }
 
     private float getGasValue(List<GasChartModel> gasChartDataList, int index) {
         int size = gasChartDataList.size();
+        if (size == 0) return 0;
         return (index < size) ? gasChartDataList.get(index).getConsumption()
                 : gasChartDataList.get(size - 1).getConsumption();
     }
@@ -197,8 +192,10 @@ public class GasService {
     public float[] getGasConsumptionLastYear() {
         float[] result = new float[2];
         var diffChartDataList = getGasDifferenceChartData();
-        var consumedGas = diffChartDataList.get(diffChartDataList.size() - 1);
-        result[0] = consumedGas.getGasDataFirst();
+        if (!diffChartDataList.isEmpty()) {
+            var consumedGas = diffChartDataList.get(diffChartDataList.size() - 1);
+            result[0] = consumedGas.getGasDataFirst();
+        }
         result[1] = GAS_LIMIT;
         return result;
     }

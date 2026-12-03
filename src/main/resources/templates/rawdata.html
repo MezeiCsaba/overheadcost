@@ -12,8 +12,8 @@
 
     <script th:inline="javascript" type="text/javascript">
         google.charts.load('current', { 'packages': ['table'] });
-        google.charts.setOnLoadCallback(drawTable);
-        function drawTable() {
+        google.charts.setOnLoadCallback(drawElectricityTable);
+        function drawElectricityTable() {
             /*<![CDATA[*/
             var tableDataList = /*[[${elecDataList}]]*/null;
             var electricityLastReadList = /*[[${electricityLastReadList}]]*/null;
@@ -37,7 +37,7 @@
                 rowData.push(tableDataList[i].difference);
                 rowData.push(tableDataList[i].solar);
                 for (var j = 0; j < electricityLastReadList.length; j++) {
-                    value = getLastReadeValue(tableDataList[i], electricityLastReadList[j]);
+                    const value = getLastReadeValue(tableDataList[i], electricityLastReadList[j]);
                     if (value != null) {
                         lastReadValueT180 = value[0];
                         lastReadValueT280 = value[1];
@@ -69,8 +69,8 @@
 
     <script th:inline="javascript" type="text/javascript">
         google.charts.load('current', { 'packages': ['table'] });
-        google.charts.setOnLoadCallback(drawTable);
-        function drawTable() {
+        google.charts.setOnLoadCallback(drawGasTable);
+        function drawGasTable() {
             /*<![CDATA[*/
             var tableDataList = /*[[${gasDataList}]]*/null;
             var gasDataReadList = /*[[${gasDataLastReadList}]]*/null;
@@ -86,7 +86,7 @@
                 rowData.push(tableDataList[i].date);
                 rowData.push(tableDataList[i].consumption);
                 for (var j = 0; j < gasDataReadList.length; j++) {
-                    value = getLastReadValue(tableDataList[i], gasDataReadList[j]);
+                    const value = getLastReadValue(tableDataList[i], gasDataReadList[j]);
                     if (value != null) lastReadValue = value;
                 }
                 rowData.push((lastReadValue == null) ? 0 : lastReadValue);

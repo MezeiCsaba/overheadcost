@@ -8,10 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" type="text/css" th:href="@{/css/infostyle.css}">
 
-    <script th:inline="javascript" th:src="@{../js/infoChart.js}" type="text/javascript"
-        src="../static/js/infoChart.js">
-            window.addEventListener('resize', drawChart);
-        </script>
+    <script th:src="@{/js/infoChart.js}" type="text/javascript"></script>
 </head>
 
 <body class="body-dash">
@@ -23,13 +20,14 @@
                 <canvas id="electcanvas"></canvas>
                 <script th:inline="javascript" type="text/javascript">
                     /*<![CDATA[*/
-                    var chartDataList = /*[[${chartDataList}]]*/{ 'err': 'no data' };
+                    const electricityChartData = /*[[${chartDataList}]]*/[];
                     /*]]>*/
                     var titleText = 'Electricity consumption per day [kWh]';
                     var sourceCanvas = "electcanvas";
                     var barColor = "DodgerBlue";
                     var pitchY = 5;
-                    drawInfoChart();
+                    drawInfoChart(electricityChartData, sourceCanvas, titleText, barColor, pitchY);
+                    window.addEventListener('resize', () => drawInfoChart(electricityChartData, sourceCanvas, titleText, barColor, pitchY));
                 </script>
             </div>
         </div>
@@ -40,13 +38,14 @@
                 <canvas id="gascanvas"></canvas>
                 <script th:inline="javascript" type="text/javascript">
                     /*<![CDATA[*/
-                    var chartDataList = /*[[${gasChartDataList}]]*/{ 'err': 'no data' };
+                    const gasDailyChartData = /*[[${gasChartDataList}]]*/[];
                     /*]]>*/
                     var sourceCanvas = "gascanvas";
                     var titleText = 'Average gas consumption per day [m3]';
                     var barColor = "orange";
                     var pitchY = 2;
-                    drawInfoChart();
+                    drawInfoChart(gasDailyChartData, sourceCanvas, titleText, barColor, pitchY);
+                    window.addEventListener('resize', () => drawInfoChart(gasDailyChartData, sourceCanvas, titleText, barColor, pitchY));
                 </script>
             </div>
         </div>

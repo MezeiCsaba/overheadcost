@@ -118,7 +118,7 @@ public class ElectricityService {
     }
 
     private int calculateSolar(Electricity electricity, int sell, Boolean isDayType) {
-        return isDayType ? (100 * sell / electricity.getSolar()) : electricity.getSolar();
+        return isDayType && electricity.getSolar() != 0 ? (100 * sell / electricity.getSolar()) : electricity.getSolar();
     }
 
     public Map<String, Integer> getLast12MonthsData() {

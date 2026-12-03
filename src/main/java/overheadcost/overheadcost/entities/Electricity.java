@@ -6,6 +6,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
@@ -34,4 +37,12 @@ public class Electricity {
     private int solar;
     private int difference;
     private LocalDate date;
+    @Column(name = "year_month", unique = true)
+    private String yearMonth;
+
+    @PrePersist
+    @PreUpdate
+    private void updateYearMonth() {
+        this.yearMonth = date == null ? null : date.toString().substring(0, 7);
+    }
 }

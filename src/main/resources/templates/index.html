@@ -10,34 +10,30 @@
 
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 
-    <script th:inline="javascript" th:src="@{../js/elecChart.js}" type="text/javascript"
-        src="../static/js/elecChart.js"></script>
+    <script th:src="@{/js/elecChart.js}" type="text/javascript"></script>
     <script th:inline="javascript" type="text/javascript">
         /*<![CDATA[*/
         var chartDataLists = /*[[${chartDataList}]]*/ { 'err': 'no data' };
         /*]]>*/
-        window.addEventListener('resize', drawChart);
-        drawChart();
+        window.addEventListener('resize', drawElectricityChart);
     </script>
 
-    <script th:inline="javascript" th:src="@{../js/gasChart.js}" type="text/javascript"
-        src="../static/js/gasChart.js"></script>
+    <script th:src="@{/js/gasChart.js}" type="text/javascript"></script>
     <script th:inline="javascript" type="text/javascript">
         /*<![CDATA[*/
         var gasChartDataList = /*[[${gasChartDataList}]]*/null;
         /*]]>*/
-        window.addEventListener('resize', drawChart);
-        drawChart();
+        window.addEventListener('resize', drawGasChart);
     </script>
 
     <script th:inline="javascript" type="text/javascript">
         google.charts.load('current', { 'packages': ['corechart'] });
-        google.charts.setOnLoadCallback(drawChart);
-        window.addEventListener('resize', drawChart);
-        drawChart();
+        google.charts.setOnLoadCallback(drawGasDifferenceChart);
+        window.addEventListener('resize', drawGasDifferenceChart);
 
-        function drawChart() {
+        function drawGasDifferenceChart() {
             const container = document.getElementById('gas_diff_chart');
+            if (!container || !Array.isArray(chartDataList) || chartDataList.length === 0) return;
             const width = container.offsetWidth;
             const height = container.offsetHeight;
             /*<![CDATA[*/
@@ -80,12 +76,12 @@
 
     <script th:inline="javascript" type="text/javascript">
         google.charts.load('current', { 'packages': ['corechart'] });
-        google.charts.setOnLoadCallback(drawChart);
-        window.addEventListener('resize', drawChart);
-        drawChart();
+        google.charts.setOnLoadCallback(drawSolarDifferenceChart);
+        window.addEventListener('resize', drawSolarDifferenceChart);
 
-        function drawChart() {
+        function drawSolarDifferenceChart() {
             const container = document.getElementById('solar_diff_chart');
+            if (!container || !Array.isArray(chartDataList) || chartDataList.length === 0) return;
             const width = container.offsetWidth;
             const height = container.offsetHeight;
             /*<![CDATA[*/

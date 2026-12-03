@@ -73,8 +73,11 @@ public class MainController {
 
         if (!isExists) {
             var lastElectricityRead = lastElectricityReadService.getLastLastElectricityRead();
-            var difference = newElectricity.getT280() - newElectricity.getT180() + lastElectricityRead.getT180()
-                    - lastElectricityRead.getT280();
+            var lastElectricity = electricityService.getLastElectricity(LocalDate.now());
+            var difference = lastElectricityRead != null
+                    ? newElectricity.getT280() - newElectricity.getT180() + lastElectricityRead.getT180() - lastElectricityRead.getT280()
+                    : lastElectricity != null ? newElectricity.getT280() - newElectricity.getT180() + lastElectricity.getT180() - lastElectricity.getT280()
+                    : 0;
             newElectricity.setDifference(difference);
             electricityService.save(newElectricity);
         }
@@ -146,16 +149,20 @@ public class MainController {
     }
 
     private void setModel(Model model, boolean isInfo) {
-        model.addAttribute("elecOverHead", electricityService.getLastElectricity(LocalDate.now()).getDifference());
+        var lastElectricity = electricityService.getLastElectricity(LocalDate.now());
+        var lastElectricityRead = lastElectricityReadService.getLastLastElectricityRead();
+        var lastGas = gasService.getLastGas(LocalDate.now());
+        var lastGasRead = lastGasReadService.getLastGas(LocalDate.now());
+        model.addAttribute("elecOverHead", lastElectricity == null ? 0 : lastElectricity.getDifference());
         model.addAttribute("elecPercentage", electricityService.getSellPercentage());
-        model.addAttribute("lastElectricityRead", lastElectricityReadService.getLastLastElectricityRead());
-        model.addAttribute("lastElectricity", electricityService.getLastElectricity(LocalDate.now()));
+        model.addAttribute("lastElectricityRead", lastElectricityRead == null ? new LastElectricityRead() : lastElectricityRead);
+        model.addAttribute("lastElectricity", lastElectricity == null ? new Electricity() : lastElectricity);
         model.addAttribute("newElectricity", new Electricity());
-        model.addAttribute("newLastElectricity", new Electricity());
+        model.addAttribute("newLastElectricity", new LastElectricityRead());
         model.addAttribute("gasOverHead", FloatToInt(gasService.getGasConsumptionLastYear()));
         model.addAttribute("gasDifChartDataList", gasService.getGasDifferenceChartData());
-        model.addAttribute("lastGasRead", lastGasReadService.getLastGas(LocalDate.now()).getGas());
-        model.addAttribute("lastGas", gasService.getLastGas(LocalDate.now()).getConsumption());
+        model.addAttribute("lastGasRead", lastGasRead == null ? 0 : lastGasRead.getGas());
+        model.addAttribute("lastGas", lastGas == null ? 0 : lastGas.getConsumption());
         model.addAttribute("newGas", new GasModel());
         model.addAttribute("newLastGas", new LastGasModel());
         model.addAttribute("gasChartDataList", gasService.getGasChartData(isInfo));

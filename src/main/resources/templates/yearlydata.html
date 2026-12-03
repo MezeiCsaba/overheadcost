@@ -23,6 +23,7 @@
             var yearlyData = /*[[${yearlyData}]]*/null;
             /*]]>*/
 
+            if (!container || !yearlyData || Object.keys(yearlyData).length !== 4) return;
             const valuesArray = Object.values(yearlyData);
             const keyArray = Object.keys(yearlyData);
 
@@ -54,8 +55,7 @@
                     color: 'white'
                 },
                 bars: 'vertical',
-                vAxis: { format: 'decimal' },
-                vAxis: { textStyle: { fontSize: 12, color: 'white' } },
+                vAxis: { format: 'decimal', textStyle: { fontSize: 12, color: 'white' } },
                 hAxis: { textStyle: { fontSize: 14, color: 'white' } },
                 chartArea: { backgroundColor: 'transparent' },
                 backgroundColor: 'transparent'
