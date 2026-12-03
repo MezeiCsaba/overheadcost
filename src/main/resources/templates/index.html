@@ -37,9 +37,8 @@
             const chartDataList = /*[[${gasDifChartDataList}]]*/[];
             /*]]>*/
             if (!container || !Array.isArray(chartDataList) || chartDataList.length === 0) return;
-            const containerStyle = getComputedStyle(container);
-            const width = container.clientWidth - parseFloat(containerStyle.paddingLeft) - parseFloat(containerStyle.paddingRight);
-            const height = container.clientHeight - parseFloat(containerStyle.paddingTop) - parseFloat(containerStyle.paddingBottom);
+            const width = container.offsetWidth;
+            const height = container.offsetHeight;
             var data = new google.visualization.DataTable();
             data.addColumn('string', 'Month');
             data.addColumn('number', 'Current year');
@@ -60,7 +59,7 @@
                     position: 'bottom',
                     textStyle: { color: 'white' }
                 },
-                height: height * 0.9,
+                height: height,
                 width: width,
                 vAxis: { textStyle: { fontSize: 11, color: 'white' } },
                 hAxis: { textStyle: { fontSize: 11, color: 'white' } },
@@ -86,9 +85,8 @@
             const chartDataList = /*[[${chartDataList}]]*/[];
             /*]]>*/
             if (!container || !Array.isArray(chartDataList) || chartDataList.length === 0) return;
-            const containerStyle = getComputedStyle(container);
-            const width = container.clientWidth - parseFloat(containerStyle.paddingLeft) - parseFloat(containerStyle.paddingRight);
-            const height = container.clientHeight - parseFloat(containerStyle.paddingTop) - parseFloat(containerStyle.paddingBottom);
+            const width = container.offsetWidth;
+            const height = container.offsetHeight;
             var data = new google.visualization.DataTable();
             data.addColumn('string', 'Month');
             data.addColumn('number', 'Solar overhead');
@@ -105,7 +103,7 @@
                     position: 'bottom',
                     textStyle: { color: 'white' }
                 },
-                height: height * 0.9, // Dynamic height
+                height: height, // Match the chart height to its container
                 width: width,  // Match the plot width to the chart container
                 vAxis: { textStyle: { fontSize: 11, color: 'gold' } },
                 hAxis: { textStyle: { fontSize: 11, color: 'gold' } },
