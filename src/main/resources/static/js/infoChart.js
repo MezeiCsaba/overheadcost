@@ -80,7 +80,7 @@ function drawInfoChart(chartDataList, sourceCanvas, titleText, barColor, pitchY)
                 ctx.save();
                 ctx.translate(labelX, labelY);
                 ctx.rotate(-Math.PI / 2);
-                ctx.fillStyle = "black";
+                ctx.fillStyle = "white";
                 ctx.font = "10px Arial";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
