@@ -1,12 +1,13 @@
-google.charts.load('current', { 'packages': ['bar'] });
 google.charts.setOnLoadCallback(drawElectricityChart);
 
 
 function drawElectricityChart() {
     const container = document.getElementById("chart_div");
     if (!container || !Array.isArray(chartDataLists) || chartDataLists.length === 0) return;
-    const width = container.offsetWidth;
-    const height = container.offsetHeight;
+    const { width, height } = getChartDimensions(container);
+    const narrowChart = width < 500;
+    const chartAreaLeft = Math.min(48, Math.max(32, width * 0.13));
+    const chartAreaWidth = Math.max(1, Math.min(width * 0.90, width - chartAreaLeft - 8));
     var data = new google.visualization.DataTable();
     data.addColumn('string', 'Month');
     data.addColumn('number', 'Buy');
@@ -25,29 +26,33 @@ function drawElectricityChart() {
     }
 
     var options = {
-        chart: {
-            title: 'Electricity consumption per month [kWh]',
-            subtitle: 'Buy, sell, solar, consumption',
-        },
+        title: 'Electricity consumption per month [kWh]',
         titleTextStyle: {
-            color: 'white'
+            color: 'white',
+            fontSize: 14,
+            bold: false
         },
-        bars: 'vertical',
+        fontName: 'Arial',
         vAxis: { format: 'decimal', textStyle: { fontSize: 11, color: 'white' } },
-        hAxis: { textStyle: { fontSize: 11, color: 'white' } },
-        chartArea: { backgroundColor: 'transparent' },
+        hAxis: {
+            showTextEvery: 1,
+            slantedText: narrowChart,
+            slantedTextAngle: 90,
+            textStyle: { fontSize: narrowChart ? 8 : 11, color: 'white' }
+        },
+        chartArea: { left: chartAreaLeft, top: 55, width: chartAreaWidth, height: '68%', backgroundColor: 'transparent' },
         bar: { groupWidth: '85%' },
-        legend: { position: 'none' },
-        height: height * 0.85,
-        width: width * 0.85,
+        legend: 'none',
+        height: height,
+        width: width,
         fontSize: 12,
         colors: ['Crimson', 'ForestGreen', 'Gold', 'DodgerBlue'],
 
         backgroundColor: 'transparent'
     };
 
-    var chart = new google.charts.Bar(document.getElementById('chart_div'));
-    chart.draw(data, google.charts.Bar.convertOptions(options));
+    var chart = new google.visualization.ColumnChart(container);
+    chart.draw(data, options);
 };
 
 

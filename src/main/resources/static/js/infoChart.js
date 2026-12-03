@@ -4,15 +4,18 @@ function drawInfoChart(chartDataList, sourceCanvas, titleText, barColor, pitchY)
     const parentDiv = canvas.parentElement;
     const ctx = canvas.getContext("2d");
 
-    const parentWidth = parentDiv.offsetWidth;
-    const parentHeight = 600;
+    const styles = getComputedStyle(parentDiv);
+    const horizontalPadding = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+    const verticalPadding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+    const parentWidth = Math.max(0, parentDiv.clientWidth - horizontalPadding);
+    const parentHeight = Math.max(0, parentDiv.clientHeight - verticalPadding);
 
-    const maxWidth = parentWidth * 0.9;
-    const maxHeight = parentHeight * 0.5;
+    const maxWidth = parentWidth * 0.98;
+    const maxHeight = parentHeight * 0.94;
     const columnSpaceWidth = Math.max(1, maxWidth * 0.98 / chartDataList.length);
 
     canvas.width = maxWidth;
-    canvas.height = Math.max(maxHeight, 200);
+    canvas.height = Math.max(maxHeight, 180);
 
     const startY = canvas.height - 20;
     const maxY = Math.max.apply(null, chartDataList.map((item) => item.consumption));

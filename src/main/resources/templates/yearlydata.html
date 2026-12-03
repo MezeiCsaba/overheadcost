@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <title>Yearly Data</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" type="text/css" th:href="@{/css/yearlydatastyle.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/yearlydatastyle.css(v=20261203-1)}">
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 
     <script th:inline="javascript" type="text/javascript">
@@ -16,6 +16,7 @@
 
         function drawChart() {
             const container = document.getElementById("yearly_chart");
+            if (!container) return;
             const width = container.offsetWidth;
             const height = container.offsetHeight;
 
@@ -23,7 +24,7 @@
             var yearlyData = /*[[${yearlyData}]]*/null;
             /*]]>*/
 
-            if (!container || !yearlyData || Object.keys(yearlyData).length !== 4) return;
+            if (!yearlyData || Object.keys(yearlyData).length !== 4 || width === 0 || height === 0) return;
             const valuesArray = Object.values(yearlyData);
             const keyArray = Object.keys(yearlyData);
 
@@ -48,7 +49,7 @@
             var options = {
                 title: "Last 12 months consumption and production data [kWh]",
                 width: width,
-                height: 650,
+                height: height,
                 bar: { groupWidth: "80%" },
                 legend: { position: "none" },
                 titleTextStyle: {

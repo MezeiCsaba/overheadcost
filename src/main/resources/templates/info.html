@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <title>Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" type="text/css" th:href="@{/css/infostyle.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/infoStyle.css(v=20261203-1)}">
 
     <script th:src="@{/js/infoChart.js}" type="text/javascript"></script>
 </head>
@@ -14,8 +14,8 @@
 <body class="body-dash">
 
     <div layout:fragment="subcontent">
-        <!-- Villamosenergia-fogyasztási diagram -->
-        <div class="wrapper-dash">
+        <div class="info-dashboard">
+            <!-- Villamosenergia-fogyasztási diagram -->
             <div class="column-chart-elec">
                 <canvas id="electcanvas"></canvas>
                 <script th:inline="javascript" type="text/javascript">
@@ -30,10 +30,7 @@
                     window.addEventListener('resize', () => drawInfoChart(electricityChartData, sourceCanvas, titleText, barColor, pitchY));
                 </script>
             </div>
-        </div>
-
-        <!-- Gázfogyasztási diagram -->
-        <div class="wrapper-dash">
+            <!-- Gázfogyasztási diagram -->
             <div class="column-chart-gas">
                 <canvas id="gascanvas"></canvas>
                 <script th:inline="javascript" type="text/javascript">
