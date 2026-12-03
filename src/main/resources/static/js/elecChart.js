@@ -1,9 +1,10 @@
 google.charts.load('current', { 'packages': ['bar'] });
-google.charts.setOnLoadCallback(drawChart);
+google.charts.setOnLoadCallback(drawElectricityChart);
 
 
-function drawChart() {
+function drawElectricityChart() {
     const container = document.getElementById("chart_div");
+    if (!container || !Array.isArray(chartDataLists) || chartDataLists.length === 0) return;
     const width = container.offsetWidth;
     const height = container.offsetHeight;
     var data = new google.visualization.DataTable();
@@ -32,8 +33,7 @@ function drawChart() {
             color: 'white'
         },
         bars: 'vertical',
-        vAxis: { format: 'decimal' },
-        vAxis: { textStyle: { fontSize: 11, color: 'white' } },
+        vAxis: { format: 'decimal', textStyle: { fontSize: 11, color: 'white' } },
         hAxis: { textStyle: { fontSize: 11, color: 'white' } },
         chartArea: { backgroundColor: 'transparent' },
         bar: { groupWidth: '85%' },

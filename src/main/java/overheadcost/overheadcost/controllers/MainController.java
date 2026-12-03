@@ -50,27 +50,19 @@ public class MainController {
 
     @RequestMapping("/")
     public String index(Model model) {
-
-        setModel(model);
-        model.addAttribute("gasChartDataList", gasService.getGasChartData(false));
-        model.addAttribute("chartDataList", electricityService.getChartData(false));
+        setModel(model, false);
         return "index";
     }
 
     @RequestMapping("/info")
     public String info(Model model) {
-
-        setModel(model);
-        model.addAttribute("gasChartDataList", gasService.getGasChartData(true));
-        model.addAttribute("chartDataList", electricityService.getChartData(true));
+        setModel(model, true);
         return "info";
     }
 
     @RequestMapping("/addnewelecdata")
     public String dashboard(Model model) {
-
-        setModel(model);
-
+        setModel(model, false);
         return "addnewelecdata";
     }
 
@@ -81,15 +73,16 @@ public class MainController {
 
         if (!isExists) {
             var lastElectricityRead = lastElectricityReadService.getLastLastElectricityRead();
-            var difference = newElectricity.getT280() - newElectricity.getT180() + lastElectricityRead.getT180()
-                    - lastElectricityRead.getT280();
+            var lastElectricity = electricityService.getLastElectricity(LocalDate.now());
+            var difference = lastElectricityRead != null
+                    ? newElectricity.getT280() - newElectricity.getT180() + lastElectricityRead.getT180() - lastElectricityRead.getT280()
+                    : lastElectricity != null ? newElectricity.getT280() - newElectricity.getT180() + lastElectricity.getT180() - lastElectricity.getT280()
+                    : 0;
             newElectricity.setDifference(difference);
             electricityService.save(newElectricity);
         }
 
-        setModel(model);
-        model.addAttribute("gasChartDataList", gasService.getGasChartData(false));
-        model.addAttribute("chartDataList", electricityService.getChartData(false));
+        setModel(model, false);
         return "index";
     }
 
@@ -102,14 +95,13 @@ public class MainController {
             lastElectricityReadService.save(newLastElectricity);
         }
 
-        setModel(model);
+        setModel(model, false);
         return "index";
     }
 
     @RequestMapping("/addnewgas")
     public String addNewGas(@ModelAttribute GasModel newGas, Model model) {
-
-        setModel(model);
+        setModel(model, false);
         return "addnewgasdata";
     }
 
@@ -121,9 +113,7 @@ public class MainController {
         if (!isExistsDate) {
             gasService.save(newGas);
         }
-        setModel(model);
-        model.addAttribute("gasChartDataList", gasService.getGasChartData(false));
-        model.addAttribute("chartDataList", electricityService.getChartData(false));
+        setModel(model, false);
         return "index";
     }
 
@@ -136,9 +126,7 @@ public class MainController {
             lastGasReadService.save(newLastGas);
         }
 
-        setModel(model);
-        model.addAttribute("gasChartDataList", gasService.getGasChartData(false));
-        model.addAttribute("chartDataList", electricityService.getChartData(false));
+        setModel(model, false);
         return "index";
     }
 
@@ -149,27 +137,43 @@ public class MainController {
         model.addAttribute("gasDataList", gasService.findAll());
         model.addAttribute("gasDataLastReadList", gasService.getLastGasReadsList());
 
-        setModel(model);
+        setModel(model, false);
         return "rawdata";
     }
 
-    private void setModel(Model model) {
-
-        model.addAttribute("elecOverHead", electricityService.getLastElectricity(LocalDate.now()).getDifference());
-        model.addAttribute("elecPercentage", electricityService.getSellPercentage());
-
-        model.addAttribute("lastElectricityRead", lastElectricityReadService.getLastLastElectricityRead());
-        model.addAttribute("lastElectricity", electricityService.getLastElectricity(LocalDate.now()));
-        model.addAttribute("newElectricity", new Electricity());
-        model.addAttribute("newLastElectricity", new Electricity());
-
-        model.addAttribute("gasOverHead", gasService.getGasConsumptionLastYear());
-        model.addAttribute("gasDifChartDataList", gasService.getGasDifferenceChartData());
-        model.addAttribute("lastGasRead", lastGasReadService.getLastGas(LocalDate.now()).getGas());
-        model.addAttribute("lastGas", gasService.getLastGas(LocalDate.now()).getConsumption());
-        model.addAttribute("newGas", new GasModel());
-        model.addAttribute("newLastGas", new LastGasModel());
-
+    @RequestMapping("/yearlydata")
+    public String yearlyData(Model model) {
+        model.addAttribute("yearlyData", electricityService.getLast12MonthsData());
+        setModel(model, false);
+        return "yearlydata";
     }
 
+    private void setModel(Model model, boolean isInfo) {
+        var lastElectricity = electricityService.getLastElectricity(LocalDate.now());
+        var lastElectricityRead = lastElectricityReadService.getLastLastElectricityRead();
+        var lastGas = gasService.getLastGas(LocalDate.now());
+        var lastGasRead = lastGasReadService.getLastGas(LocalDate.now());
+        model.addAttribute("elecOverHead", lastElectricity == null ? 0 : lastElectricity.getDifference());
+        model.addAttribute("elecPercentage", electricityService.getSellPercentage());
+        model.addAttribute("lastElectricityRead", lastElectricityRead == null ? new LastElectricityRead() : lastElectricityRead);
+        model.addAttribute("lastElectricity", lastElectricity == null ? new Electricity() : lastElectricity);
+        model.addAttribute("newElectricity", new Electricity());
+        model.addAttribute("newLastElectricity", new LastElectricityRead());
+        model.addAttribute("gasOverHead", FloatToInt(gasService.getGasConsumptionLastYear()));
+        model.addAttribute("gasDifChartDataList", gasService.getGasDifferenceChartData());
+        model.addAttribute("lastGasRead", lastGasRead == null ? 0 : lastGasRead.getGas());
+        model.addAttribute("lastGas", lastGas == null ? 0 : lastGas.getConsumption());
+        model.addAttribute("newGas", new GasModel());
+        model.addAttribute("newLastGas", new LastGasModel());
+        model.addAttribute("gasChartDataList", gasService.getGasChartData(isInfo));
+        model.addAttribute("chartDataList", electricityService.getChartData(isInfo));
+    }
+
+    private int[] FloatToInt(float[] floatArray) {
+        int[] intArray = new int[floatArray.length];
+        for (int i = 0; i < floatArray.length; i++) {
+            intArray[i] = (int) floatArray[i]; // Explicit típuskonverzió
+        }
+        return intArray;
+    }
 }
