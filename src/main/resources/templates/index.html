@@ -33,12 +33,12 @@
 
         function drawGasDifferenceChart() {
             const container = document.getElementById('gas_diff_chart');
+            /*<![CDATA[*/
+            const chartDataList = /*[[${gasDifChartDataList}]]*/[];
+            /*]]>*/
             if (!container || !Array.isArray(chartDataList) || chartDataList.length === 0) return;
             const width = container.offsetWidth;
             const height = container.offsetHeight;
-            /*<![CDATA[*/
-            var chartDataList = /*[[${gasDifChartDataList}]]*/null;
-            /*]]>*/
             var data = new google.visualization.DataTable();
             data.addColumn('string', 'Month');
             data.addColumn('number', 'Current year');
@@ -81,12 +81,12 @@
 
         function drawSolarDifferenceChart() {
             const container = document.getElementById('solar_diff_chart');
+            /*<![CDATA[*/
+            const chartDataList = /*[[${chartDataList}]]*/[];
+            /*]]>*/
             if (!container || !Array.isArray(chartDataList) || chartDataList.length === 0) return;
             const width = container.offsetWidth;
             const height = container.offsetHeight;
-            /*<![CDATA[*/
-            var chartDataList = /*[[${chartDataList}]]*/null;
-            /*]]>*/
             var data = new google.visualization.DataTable();
             data.addColumn('string', 'Month');
             data.addColumn('number', 'Solar overhead');
