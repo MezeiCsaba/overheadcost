@@ -72,12 +72,20 @@ function drawInfoChart(chartDataList, sourceCanvas, titleText, barColor, pitchY)
             labelPoint(p);
 
             if (sourceCanvas === "electcanvas") {
-                p = {
-                    x: startXCoord + columnSpaceWidth * px + i * columnSpaceWidth,
-                    y: startY - 25,
-                    z: chartDataList[i].solar + "%",
-                };
-                labelPoint(p);
+                const barTop = startY - (chartDataList[i].consumption * stepY) / pitchY;
+                const barHeight = startY - barTop;
+                const labelX = startXCoord + columnSpaceWidth * px + i * columnSpaceWidth;
+                const labelY = barTop + barHeight / 2;
+
+                ctx.save();
+                ctx.translate(labelX, labelY);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillStyle = "black";
+                ctx.font = "10px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(chartDataList[i].solar + "%", 0, 0);
+                ctx.restore();
             }
         }
     };
